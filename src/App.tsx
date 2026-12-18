@@ -7,6 +7,7 @@ import SelectionScreen from './components/SelectionScreen.jsx';
 import ResultsScreen from './components/ResultsScreen';
 import TabBar, { type Tab } from './components/TabBar';
 import SaveSortSheet from './components/sort/SaveSortSheet';
+import StandaloneSort from './components/sort/StandaloneSort';
 import StaffRoster from './components/staff/StaffRoster';
 import StaffForm from './components/staff/StaffForm';
 import PersonView from './components/staff/PersonView';
@@ -86,15 +87,19 @@ export default function App() {
   const [locked, setLocked] = useState(false);
   const [passcodeHash, setPasscodeHash] = useState<string | null>(null);
 
+  // Render standalone sort mode when ?sort=1 is in the URL
+  const isStandaloneSort = new URLSearchParams(window.location.search).get('sort') === '1';
+
   // Check for passcode on mount
   useEffect(() => {
+    if (isStandaloneSort) return; // No passcode lock in standalone mode
     getSettings().then(s => {
       if (s.passcodeHash) {
         setPasscodeHash(s.passcodeHash);
         setLocked(true);
       }
     });
-  }, []);
+  }, [isStandaloneSort]);
 
   const { staff, loading, addStaff, updateStaff, archiveStaff, refresh: refreshStaff } = useStaff();
 
@@ -355,6 +360,10 @@ export default function App() {
 
   // Which tabs show the tab bar (not mid-sort)
   const showTabBar = tab !== 'sort' || sortState.screen === 'welcome' || sortState.screen === 'results';
+
+  if (isStandaloneSort) {
+    return <StandaloneSort />;
+  }
 
   if (locked && passcodeHash) {
     return <PasscodeLock onUnlock={handleUnlock} />;

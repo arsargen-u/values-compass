@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { Staff, ValuesSort, MatrixEntry, FollowUp } from '../../types/schema';
+import type { Staff, ValuesSort, MatrixEntry, FollowUp, ValueSnapshot } from '../../types/schema';
 import { CONVERSATION_LABELS, FOLLOWUP_LABELS } from '../../types/schema';
-import { listSortsByStaff } from '../../storage/sorts';
+import { listSortsByStaff, saveSort } from '../../storage/sorts';
 import { listEntriesByStaff, getFollowUp } from '../../storage/entries';
 import FollowUpSheet from '../matrix/FollowUpSheet';
+import AssignSortSheet from '../sort/AssignSortSheet';
 
 interface TimelineItem {
   date: string;
@@ -26,6 +27,7 @@ export default function PersonView({ staff, onBack, onEdit, onNewEntry }: Props)
   const [followUpMap, setFollowUpMap] = useState<Map<number, FollowUp>>(new Map());
   const [loading, setLoading] = useState(true);
   const [followUpEntry, setFollowUpEntry] = useState<MatrixEntry | null>(null);
+  const [showAssignSheet, setShowAssignSheet] = useState(false);
 
   const reload = useCallback(async () => {
     if (!staff.id) return;
@@ -57,6 +59,13 @@ export default function PersonView({ staff, onBack, onEdit, onNewEntry }: Props)
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
           <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 18 }}>←</button>
           <div style={{ flex: 1 }} />
+          <button
+            onClick={() => setShowAssignSheet(true)}
+            style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 10, padding: '7px 12px', fontSize: 13, color: 'var(--text-secondary)' }}
+            title="Assign home sort"
+          >
+            🏠 Home Sort
+          </button>
           <button
             onClick={onEdit}
             style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 10, padding: '7px 14px', fontSize: 13, color: 'var(--text-secondary)' }}
@@ -189,6 +198,19 @@ export default function PersonView({ staff, onBack, onEdit, onNewEntry }: Props)
           commitmentText={followUpEntry.commitment}
           onSaved={() => { setFollowUpEntry(null); void reload(); }}
           onClose={() => setFollowUpEntry(null)}
+        />
+      )}
+
+      {/* Assign / import home sort sheet */}
+      {showAssignSheet && (
+        <AssignSortSheet
+          staffAlias={staff.alias}
+          onImport={async (values: ValueSnapshot[], date: string) => {
+            await saveSort({ staffId: staff.id!, date, values });
+            setShowAssignSheet(false);
+            void reload();
+          }}
+          onClose={() => setShowAssignSheet(false)}
         />
       )}
     </div>
