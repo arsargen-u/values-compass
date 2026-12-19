@@ -4,10 +4,10 @@ import { z } from 'zod';
 
 export const ISO_DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
 
-export const StaffRoleSchema = z.enum(['RBT', 'Senior RBT', 'Student Analyst', 'BCBA']);
+export const StaffRoleSchema = z.enum(['RBT', 'Senior RBT', 'Student Analyst', 'BCBA', 'Parent', 'Caregiver']);
 export type StaffRole = z.infer<typeof StaffRoleSchema>;
 
-export const STAFF_ROLES: StaffRole[] = ['RBT', 'Senior RBT', 'Student Analyst', 'BCBA'];
+export const STAFF_ROLES: StaffRole[] = ['RBT', 'Senior RBT', 'Student Analyst', 'BCBA', 'Parent', 'Caregiver'];
 
 // ── Staff ─────────────────────────────────────────────────────────────────────
 

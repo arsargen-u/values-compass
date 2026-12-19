@@ -94,7 +94,7 @@ export default function StaffForm({ initial, onSave, onArchive, onBack }: Props)
           <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase', display: 'block', marginBottom: 10 }}>
             Role
           </label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
             {STAFF_ROLES.map(r => (
               <button
                 key={r}
